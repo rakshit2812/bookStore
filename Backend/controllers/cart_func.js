@@ -1,3 +1,4 @@
+import { sendServerError } from "../utils/errorHandler.js";
 import Cart from "../models/cart.js";
 import Book from "../models/book.js";
 
@@ -13,8 +14,7 @@ export const getCart = async (req, res) => {
 
     res.status(200).json(cart);
   } catch (error) {
-    console.log("Error in getCart:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "getCart");
   }
 };
 
@@ -59,8 +59,7 @@ export const addToCart = async (req, res) => {
 
     res.status(200).json(cart);
   } catch (error) {
-    console.log("Error in addToCart:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "addToCart");
   }
 };
 
@@ -95,8 +94,7 @@ export const updateCartItem = async (req, res) => {
 
     res.status(200).json(cart);
   } catch (error) {
-    console.log("Error in updateCartItem:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "updateCartItem");
   }
 };
 
@@ -121,8 +119,7 @@ export const removeFromCart = async (req, res) => {
 
     res.status(200).json(cart);
   } catch (error) {
-    console.log("Error in removeFromCart:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "removeFromCart");
   }
 };
 
@@ -142,7 +139,6 @@ export const clearCart = async (req, res) => {
 
     res.status(200).json(cart);
   } catch (error) {
-    console.log("Error in clearCart:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "clearCart");
   }
 };

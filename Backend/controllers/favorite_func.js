@@ -1,3 +1,4 @@
+import { sendServerError } from "../utils/errorHandler.js";
 import Favorite from "../models/favorite.js";
 import {getUser} from "../service/Auth.js";
 
@@ -22,8 +23,7 @@ export const getFavorites = async (req, res) => {
 
     res.status(200).json(favorite);
   } catch (error) {
-    console.log("Error in getFavorites:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "getFavorites");
   }
 };
 
@@ -59,8 +59,7 @@ export const addToFavorites = async (req, res) => {
 
     res.status(200).json(favorite);
   } catch (error) {
-    console.log("Error in addToFavorites:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "addToFavorites");
   }
 };
 
@@ -91,8 +90,7 @@ export const removeFromFavorites = async (req, res) => {
 
     res.status(200).json(favorite);
   } catch (error) {
-    console.log("Error in removeFromFavorites:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "removeFromFavorites");
   }
 };
 
@@ -134,7 +132,6 @@ export const toggleFavorite = async (req, res) => {
       return res.status(200).json({ message: "Added to favorites", favorite });
     }
   } catch (error) {
-    console.log("Error in toggleFavorite:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "toggleFavorite");
   }
 };

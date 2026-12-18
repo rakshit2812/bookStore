@@ -1,3 +1,4 @@
+import { sendServerError } from "../utils/errorHandler.js";
 import Order from "../models/order.js";
 import Cart from "../models/cart.js";
 import Book from "../models/book.js";
@@ -72,8 +73,7 @@ export const createOrder = async (req, res) => {
 
     res.status(201).json({ message: "Order created successfully", order });
   } catch (error) {
-    console.log("Error in createOrder:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "createOrder");
   }
 };
 
@@ -96,8 +96,7 @@ export const getUserOrders = async (req, res) => {
 
     res.status(200).json(orders);
   } catch (error) {
-    console.log("Error in getUserOrders:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "getUserOrders");
   }
 };
 
@@ -125,8 +124,7 @@ export const getOrderById = async (req, res) => {
 
     res.status(200).json(order);
   } catch (error) {
-    console.log("Error in getOrderById:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "getOrderById");
   }
 };
 
@@ -170,7 +168,6 @@ export const cancelOrder = async (req, res) => {
 
     res.status(200).json({ message: "Order cancelled successfully", order });
   } catch (error) {
-    console.log("Error in cancelOrder:", error);
-    res.status(500).json({ message: "Internal server error" });
+    sendServerError(res, error, "cancelOrder");
   }
 };

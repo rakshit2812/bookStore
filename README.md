@@ -72,8 +72,9 @@ EOL
 cd ../Frontend
 npm install
 
-# Update API URL in src/lib/base-url.ts
-# export const BASE_URL = "http://localhost:4001";
+# The frontend calls the API at /api (same origin, so the auth cookie is first-party).
+# In dev, Vite proxies /api to http://localhost:4001 (override with VITE_API_PROXY_TARGET in Frontend/.env).
+# In production, Frontend/vercel.json rewrites /api/* to the Render backend.
 
 # Run application (2 terminals)
 # Terminal 1: cd Backend && npm run start:dev
@@ -255,7 +256,14 @@ const [isLoading, setIsLoading] = useState(false);
 4. Deploy
 
 ### Environment Variables
-Update `.env` with production URLs and credentials.
+Update `.env` with production URLs and credentials. In production, Google OAuth must call back through the frontend's `/api` proxy:
+
+```
+FRONTEND_URL=https://app-bookstore.vercel.app
+GOOGLE_CALLBACK_URL=https://app-bookstore.vercel.app/api/google/callback
+```
+
+Add the same `GOOGLE_CALLBACK_URL` value to **Authorized redirect URIs** in Google Cloud Console.
 
 ---
 

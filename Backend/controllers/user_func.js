@@ -1,3 +1,4 @@
+import { sendServerError, logError } from "../utils/errorHandler.js";
 import User from "../models/user.js"
 import bcryptjs from "bcryptjs";
 import { setUser } from "../service/Auth.js";
@@ -14,7 +15,8 @@ passport.use(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "/google/callback",
+      // Must exactly match an Authorized redirect URI in Google Cloud Console
+      callbackURL: process.env.GOOGLE_CALLBACK_URL || "/google/callback",
       proxy: true
     },
     async (accessToken, refreshToken, profile, done) => {
@@ -52,7 +54,7 @@ passport.use(
 
         done(null, newUser);
       } catch (error) {
-        console.error("Error in Google Strategy:", error);
+        logError(error, "GoogleStrategy.verify");
         done(error, null);
       }
     }
@@ -101,11 +103,21 @@ const validatePasswordStrength = (password) => {
 
 export const handleSignup = async(req,res) => {
     try {
-        const {fullname,email,password} = req.body;
+        const {fullname,email,password} = req.body || {};
+
+        if (!fullname || !email || !password) {
+            const missing = ["fullname", "email", "password"].filter((f) => !req.body?.[f]);
+            console.warn(`[signup] rejected: missing fields: ${missing.join(", ")}`);
+            return res.status(400).json({
+                message: `Missing required field(s): ${missing.join(", ")}`,
+                code: "MISSING_FIELDS"
+            });
+        }
         
         // Validate password strength
         const passwordErrors = validatePasswordStrength(password);
         if (passwordErrors.length > 0) {
+            console.warn(`[signup] rejected for ${email}: weak password (${passwordErrors.length} rule(s) failed)`);
             return res.status(400).json({
                 message: "Password does not meet security requirements",
                 errors: passwordErrors
@@ -114,6 +126,7 @@ export const handleSignup = async(req,res) => {
         
         const user = await User.findOne({email});
         if(user){
+            console.warn(`[signup] rejected: ${email} already exists`);
             return res.status(400).json({message : "User already exist"});
         }
         const hashPass = await bcryptjs.hash(password,10);
@@ -131,17 +144,29 @@ export const handleSignup = async(req,res) => {
             avatar : newUser.avatar || ""
         }})
     } catch (error) {
-        console.log("signup error" , error);
-        return res.status(500).json({message : "Internal server error"});
+        return sendServerError(res, error, "handleSignup");
     }
 }
 
 export const handleLogin = async(req,res) => {
     try {
-        const {email,password} = req.body;
+        const {email,password} = req.body || {};
+        if (!email || !password) {
+            console.warn("[login] rejected: email or password missing in request body");
+            return res.status(400).json({message : "Email and password are required", code: "MISSING_FIELDS"});
+        }
         const user = await User.findOne({email});
+        if(!user){
+            console.warn(`[login] rejected: no user with email ${email}`);
+            return res.status(400).json({message : "Invalid credentials"});
+        }
+        if(!user.password){
+            console.warn(`[login] rejected: ${email} is a Google-only account (no password)`);
+            return res.status(400).json({message : "This account uses Google sign-in. Please continue with Google."});
+        }
         const isMatch = await bcryptjs.compare(password, user.password);
-        if(!user || !isMatch){
+        if(!isMatch){
+            console.warn(`[login] rejected: wrong password for ${email}`);
             return res.status(400).json({message : "Invalid credentials"});
         }
             const token = setUser(user);
@@ -151,7 +176,7 @@ export const handleLogin = async(req,res) => {
             res.cookie("authToken" , token, {
                 httpOnly: true,
                 secure: isProd,
-                sameSite: isProd ? 'None' : 'Lax',
+                sameSite: 'Lax',
                 maxAge: process.env.COOKIE_EXPIRY,
                 path : "/",
             });
@@ -167,8 +192,7 @@ export const handleLogin = async(req,res) => {
                 }
             })
     } catch (error) {
-        console.log("login error" , error);
-        return res.status(500).json({message : "Internal server error"});
+        return sendServerError(res, error, "handleLogin");
     }
 }
 
@@ -178,7 +202,7 @@ export const handleLogout = async(req, res) => {
         res.clearCookie("authToken", {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: isProd ? 'None' : 'Lax',
+            sameSite: 'Lax',
             path: "/"
         });
         
@@ -186,8 +210,7 @@ export const handleLogout = async(req, res) => {
             message: "Logged out successfully"
         });
     } catch (error) {
-        console.log("logout error", error);
-        return res.status(500).json({message: "Internal server error"});
+        return sendServerError(res, error, "handleLogout");
     }
 }
 
@@ -207,7 +230,7 @@ export const handleGoogleCallback = async(req, res) => {
         res.cookie("authToken", token, {
             httpOnly: true,
             secure: isProd,
-            sameSite: isProd ? 'None' : 'Lax',
+            sameSite: 'Lax',
             maxAge: process.env.COOKIE_EXPIRY,
             path: "/",
         });
@@ -222,7 +245,7 @@ export const handleGoogleCallback = async(req, res) => {
             res.redirect(`${frontendUrl}/`);
         }
     } catch (error) {
-        console.log("Google callback error", error);
+        logError(error, "handleGoogleCallback", req);
         const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
         res.redirect(`${frontendUrl}/login?error=server_error`);
     }
@@ -247,8 +270,7 @@ export const handleGetCurrentUser = async(req, res) => {
             avatar: user.avatar || ""
         });
     } catch (error) {
-        console.log("Get current user error", error);
-        return res.status(500).json({ message: "Internal server error" });
+        return sendServerError(res, error, "handleGetCurrentUser");
     }
 };
 

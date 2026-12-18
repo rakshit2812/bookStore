@@ -1,3 +1,4 @@
+import { sendServerError } from "../utils/errorHandler.js";
 import Book from "../models/book.js"
 
 export const getBook = async (req,res) => {
@@ -5,8 +6,7 @@ export const getBook = async (req,res) => {
         const book = await Book.find();
         res.status(200).json(book);
     } catch (error) {
-        console.log("Error Encountered in fetching books : ", error)
-        res.status(500).json(error);
+        sendServerError(res, error, "getBook");
     }
 }
 
@@ -92,8 +92,7 @@ export const getBooksFiltered = async (req, res) => {
             limit: Number(limit)
         });
     } catch (error) {
-        console.error("Error in getBooksFiltered:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getBooksFiltered");
     }
 };
 
@@ -109,8 +108,7 @@ export const getBookById = async (req, res) => {
 
         res.status(200).json(book);
     } catch (error) {
-        console.log("Error in getBookById:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getBookById");
     }
 };
 
@@ -123,8 +121,7 @@ export const getFeaturedBooks = async (req, res) => {
         
         res.status(200).json(books);
     } catch (error) {
-        console.log("Error in getFeaturedBooks:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getFeaturedBooks");
     }
 };
 
@@ -137,8 +134,7 @@ export const getTrendingBooks = async (req, res) => {
         
         res.status(200).json(books);
     } catch (error) {
-        console.log("Error in getTrendingBooks:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getTrendingBooks");
     }
 };
 
@@ -151,8 +147,7 @@ export const getNewArrivals = async (req, res) => {
         
         res.status(200).json(books);
     } catch (error) {
-        console.log("Error in getNewArrivals:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getNewArrivals");
     }
 };
 
@@ -165,8 +160,7 @@ export const getUpcomingBooks = async (req, res) => {
         
         res.status(200).json(books);
     } catch (error) {
-        console.log("Error in getUpcomingBooks:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getUpcomingBooks");
     }
 };
 
@@ -176,8 +170,7 @@ export const getGenres = async (req, res) => {
         const genres = await Book.distinct('genre');
         res.status(200).json(genres.filter(Boolean)); // Filter out null/undefined
     } catch (error) {
-        console.log("Error in getGenres:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getGenres");
     }
 };
 
@@ -187,7 +180,6 @@ export const getCategories = async (req, res) => {
         const categories = await Book.distinct('category');
         res.status(200).json(categories.filter(Boolean)); // Filter out null/undefined
     } catch (error) {
-        console.log("Error in getCategories:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getCategories");
     }
 };

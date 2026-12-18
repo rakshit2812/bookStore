@@ -1,14 +1,22 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { BASE_URL } from "../lib/base-url";
 import { setUserData } from "../utils/auth";
 import { handleLogin } from "../services/userService";
+import { getErrorMessage } from "../utils/errorMessage";
+
+const GOOGLE_AUTH_ERRORS = {
+  authentication_failed: "Google sign-in was cancelled or denied. Please try again.",
+  server_error: "Google sign-in failed due to a server error. Please try again later.",
+  database_unavailable: "Google sign-in failed because the database is unavailable. Please try again later.",
+};
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const theme = localStorage.getItem("theme");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -17,6 +25,15 @@ export default function LoginPage() {
     handleSubmit,
     formState: { errors },
   } = useForm();
+
+  useEffect(() => {
+    const error = searchParams.get("error");
+    if (!error) return;
+    toast.error(GOOGLE_AUTH_ERRORS[error] || "Google sign-in failed. Please try again.", {
+      id: "google-auth-error",
+    });
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const onSubmit = async (data) => {
     const userInfo = {
@@ -41,10 +58,7 @@ export default function LoginPage() {
         }
     }
     catch(error){
-      if (error.response) {
-          console.log(error.response.data.message);
-          toast.error(error.response.data.message);
-        }
+      toast.error(getErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
