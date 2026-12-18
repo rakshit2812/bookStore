@@ -33,7 +33,8 @@ export const getUser = (token) => {
         }
         return jwt.verify(token , SignatureKey,)
     } catch (error) {
-        console.log("Error encountered in getting user", error);
+        // error.name is e.g. TokenExpiredError, JsonWebTokenError (bad signature / wrong JWT_KEY), NotBeforeError
+        console.warn(`[auth] token verification failed: ${error.name}: ${error.message}`);
         return null;
     }
 }

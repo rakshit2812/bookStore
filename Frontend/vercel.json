@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://bookstore-gvbx.onrender.com/$1" },
     { "source": "/(.*)", "destination": "/" }
   ]
 }

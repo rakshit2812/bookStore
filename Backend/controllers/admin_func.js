@@ -1,3 +1,4 @@
+import { sendServerError } from "../utils/errorHandler.js";
 import User from "../models/user.js";
 import Book from "../models/book.js";
 import Order from "../models/order.js";
@@ -366,8 +367,7 @@ export const getAnalytics = async (req, res) => {
             avgBooksPerOrder: avgBooksPerOrder.length > 0 ? avgBooksPerOrder[0].avgBooks : 0
         });
     } catch (error) {
-        console.log("Error in getAnalytics:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getAnalytics");
     }
 };
 
@@ -380,8 +380,7 @@ export const getAllUsers = async (req, res) => {
 
         res.status(200).json(users);
     } catch (error) {
-        console.log("Error in getAllUsers:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getAllUsers");
     }
 };
 
@@ -397,8 +396,7 @@ export const getAdminProfile = async (req, res) => {
 
         res.status(200).json(admin);
     } catch (error) {
-        console.log("Error in getAdminProfile:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getAdminProfile");
     }
 };
 
@@ -432,8 +430,7 @@ export const updateAdminProfile = async (req, res) => {
             user: updatedAdmin
         });
     } catch (error) {
-        console.log("Error in updateAdminProfile:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "updateAdminProfile");
     }
 };
 
@@ -475,11 +472,7 @@ export const changeAdminPassword = async (req, res) => {
 
         res.status(200).json({ message: "Password changed successfully" });
     } catch (error) {
-        console.error("Error in changeAdminPassword:", error);
-        res.status(500).json({ 
-            message: "Internal server error", 
-            error: process.env.NODE_ENV === 'development' ? error.message : undefined 
-        });
+        sendServerError(res, error, "changeAdminPassword");
     }
 };
 
@@ -507,8 +500,7 @@ export const getUserDetails = async (req, res) => {
             orderCount: orders.length
         });
     } catch (error) {
-        console.log("Error in getUserDetails:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getUserDetails");
     }
 };
 
@@ -531,8 +523,7 @@ export const deleteUser = async (req, res) => {
 
         res.status(200).json({ message: "User deleted successfully" });
     } catch (error) {
-        console.log("Error in deleteUser:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "deleteUser");
     }
 };
 
@@ -554,8 +545,7 @@ export const updateBook = async (req, res) => {
 
         res.status(200).json({ message: "Book updated successfully", book });
     } catch (error) {
-        console.log("Error in updateBook:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "updateBook");
     }
 };
 
@@ -572,8 +562,7 @@ export const deleteBook = async (req, res) => {
 
         res.status(200).json({ message: "Book deleted successfully" });
     } catch (error) {
-        console.log("Error in deleteBook:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "deleteBook");
     }
 };
 
@@ -586,8 +575,7 @@ export const createBook = async (req, res) => {
 
         res.status(201).json({ message: "Book created successfully", book: newBook });
     } catch (error) {
-        console.log("Error in createBook:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "createBook");
     }
 };
 
@@ -605,8 +593,7 @@ export const getAllOrders = async (req, res) => {
 
         res.status(200).json(orders);
     } catch (error) {
-        console.log("Error in getAllOrders:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getAllOrders");
     }
 };
 
@@ -625,8 +612,7 @@ export const getOrderDetails = async (req, res) => {
 
         res.status(200).json(order);
     } catch (error) {
-        console.log("Error in getOrderDetails:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "getOrderDetails");
     }
 };
 
@@ -654,7 +640,6 @@ export const updateOrderStatus = async (req, res) => {
 
         res.status(200).json({ message: "Order status updated successfully", order });
     } catch (error) {
-        console.log("Error in updateOrderStatus:", error);
-        res.status(500).json({ message: "Internal server error" });
+        sendServerError(res, error, "updateOrderStatus");
     }
 };

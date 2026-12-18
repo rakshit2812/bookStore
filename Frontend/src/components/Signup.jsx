@@ -5,6 +5,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { BASE_URL } from "../lib/base-url";
 import { handleSignup } from "../services/userService";
+import { getErrorMessage } from "../utils/errorMessage";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -62,10 +63,7 @@ export default function Signup() {
       navigate("/login");
     }
     catch(error){
-      if (error.response) {
-          console.log(error.response.data.message);
-          toast.error(error.response.data.message);
-        }
+      toast.error(getErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
